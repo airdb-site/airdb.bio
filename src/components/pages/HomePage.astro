@@ -82,15 +82,15 @@ const family = zh
       { domain: 'airdb.space', tag: '星辰大海 · 探索', href: 'https://airdb.space' },
       { domain: 'airdb.bio', tag: '生物圈 · 生命（你在这里）', href: null },
       { domain: 'airdb.dev', tag: '开发者 · 工程', href: 'https://airdb.dev' },
-      { domain: 'airdb.fund', tag: '基金 · 长期主义', href: 'https://airdb.fund' },
-      { domain: 'airdb.id', tag: '身份 · 数字名片', href: 'https://airdb.id' },
+      { domain: 'airdb.fund', tag: '公益基金 · 筹备中', href: 'https://airdb.fund' },
+      { domain: 'airdb.id', tag: '统一身份 · 建设中', href: 'https://airdb.id' },
     ]
   : [
       { domain: 'airdb.space', tag: 'To the stars · exploration', href: 'https://airdb.space' },
       { domain: 'airdb.bio', tag: 'The biosphere · life (you are here)', href: null },
       { domain: 'airdb.dev', tag: 'Developers · engineering', href: 'https://airdb.dev' },
-      { domain: 'airdb.fund', tag: 'Fund · long-termism', href: 'https://airdb.fund' },
-      { domain: 'airdb.id', tag: 'Identity · digital card', href: 'https://airdb.id' },
+      { domain: 'airdb.fund', tag: 'Public benefit fund · in planning', href: 'https://airdb.fund' },
+      { domain: 'airdb.id', tag: 'Identity platform · in development', href: 'https://airdb.id' },
     ];
 
 const roadmap = zh
@@ -109,8 +109,8 @@ const t = zh
   ? {
       greek: '希腊语 · 本义「生命」',
       lede: 'airdb.space 仰望星辰大海，airdb.bio 俯身凝视生命。这里是 airdb 站群的「生物圈」：从生命科学的前沿，到每一个人独一无二的生平。',
-      ctaRoot: '从一个词根开始 ↓',
-      ctaFamily: '探索 airdb 站群',
+      ctaScience: '了解生命科学',
+      ctaBio: '走进生平印记',
       rootKicker: 'Etymology · 词根考',
       rootTitle: '一个词根，长出一片词汇森林',
       pillarKicker: 'Two meanings · 双重含义',
@@ -123,8 +123,8 @@ const t = zh
   : {
       greek: 'Greek root — “life”',
       lede: 'airdb.space looks up to the stars; airdb.bio leans in to look at life. This is the biosphere of the airdb constellation: from the frontiers of life science to every singular life story.',
-      ctaRoot: 'Start from one root ↓',
-      ctaFamily: 'Explore the airdb sites',
+      ctaScience: 'Explore life science',
+      ctaBio: 'Explore biographies',
       rootKicker: 'Etymology',
       rootTitle: 'One root grows a forest of words',
       pillarKicker: 'Two meanings',
@@ -164,6 +164,7 @@ const t = zh
           ><span class="transition-opacity duration-300" id="hero-note"> {suffixes[0].note}</span>
         </span>
       </h1>
+      <button hidden type="button" id="cycle" class="mt-4 min-h-11 text-sm text-ink-soft underline underline-offset-4">{zh ? '暂停词根轮换' : 'Pause word rotation'}</button>
 
       <p class="rise mt-9 max-w-xl text-ink-soft" style="--rise-delay: 0.4s">
         {t.lede}
@@ -171,14 +172,14 @@ const t = zh
 
       <div class="rise mt-11 flex flex-wrap gap-4" style="--rise-delay: 0.55s">
         <a
-          href="#root"
+          href="#science"
           class="rounded-full border border-leaf bg-leaf px-7 py-3 text-sm text-ground transition-all hover:-translate-y-0.5 hover:bg-leaf-deep"
-          >{t.ctaRoot}</a
+          >{t.ctaScience}</a
         >
         <a
-          href="#family"
+          href="#biography"
           class="rounded-full border border-leaf px-7 py-3 text-sm text-leaf transition-colors hover:bg-leaf/10"
-          >{t.ctaFamily}</a
+          >{t.ctaBio}</a
         >
       </div>
     </div>
@@ -320,24 +321,28 @@ const t = zh
   const items: { suffix: string; gloss: string; note: string }[] = JSON.parse(
     el.dataset.suffixes!
   );
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const button = document.querySelector<HTMLButtonElement>('#cycle')!;
+  const zh = document.documentElement.lang.startsWith('zh');
+  let playing = !motion.matches;
+  let timer: number | undefined;
   let i = 0;
-
-  if (!reduced) setInterval(() => {
-    i = (i + 1) % items.length;
-    const apply = () => {
+  function sync() {
+    clearInterval(timer);
+    button.textContent = playing
+      ? (zh ? '暂停词根轮换' : 'Pause word rotation')
+      : (zh ? '播放词根轮换' : 'Play word rotation');
+    if (!playing || document.hidden) return;
+    timer = window.setInterval(() => {
+      i = (i + 1) % items.length;
       el.textContent = items[i].suffix;
       gloss.textContent = items[i].gloss;
       note.textContent = ' ' + items[i].note;
-    };
-    if (reduced) {
-      apply();
-      return;
-    }
-    for (const n of [el, gloss, note]) n.style.opacity = '0';
-    setTimeout(() => {
-      apply();
-      for (const n of [el, gloss, note]) n.style.opacity = '1';
-    }, 320);
-  }, 3400);
+    }, 3400);
+  }
+  button.hidden = false;
+  button.addEventListener('click', () => { playing = !playing; sync(); });
+  motion.addEventListener('change', () => { if (motion.matches) playing = false; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  sync();
 </script>
