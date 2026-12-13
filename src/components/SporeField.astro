@@ -86,6 +86,7 @@
     }
   }
 
+  let raf = 0;
   function frame() {
     for (const s of spores) {
       s.y -= s.vy;
@@ -94,14 +95,27 @@
       if (s.y < -0.05) s.y = 1.05;
     }
     draw();
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
 
   setup();
-  window.addEventListener('resize', setup);
+  window.addEventListener('resize', () => {
+    setup();
+    if (reduced) draw();
+  });
   if (reduced) {
     draw();
   } else {
-    frame();
+    let visible = false;
+    function syncAnimation() {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', syncAnimation);
   }
 </script>
